@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — Команды для ИИ</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2c3340;
+      --text: #eef2f7;
+      --muted: #98a2b3;
+      --accent: #6366f1;
+      --accent-hover: #7578f5;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --radius: 12px;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1b1f33 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .notice {
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+
+    .notice code {
+      font-family: var(--font-mono);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #c7d2fe;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    #commandInput {
+      font-family: var(--font-mono);
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.08s, border-color 0.15s;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: #475266;
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 6px;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .preview-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #a5b4fc;
+      background: var(--surface-2);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    pre {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #dbe4f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 220px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .saved-section {
+      margin-top: 20px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      padding: 20px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .item-cmd {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: #c7d2fe;
+      margin-bottom: 4px;
+    }
+
+    .item-desc {
+      font-size: 13px;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .error {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #14261c;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #dcfce7;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 360px;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast code {
+      font-family: var(--font-mono);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Настройки команд для ИИ</h1>
+      <p class="subtitle">Создайте свою команду, опишите что она делает и скачайте готовый файл.</p>
+    </header>
+
+    <div class="notice">
+      <span>
+        📁 После нажатия <strong>Download</strong> перенесите скачанный файл в папку <code>fsl-skill</code>.
+      </span>
+      <button type="button" class="btn-secondary btn-small" id="copyFolderBtn">
+        Скопировать "fsl-skill"
+      </button>
+    </div>
+
+    <div class="grid">
+      <!-- Форма создания -->
+      <section class="card">
+        <h2 class="card-title">Новая команда</h2>
+
+        <div class="field">
+          <label for="commandInput">Команда</label>
+          <input
+            type="text"
+            id="commandInput"
+            placeholder="/summary"
+            autocomplete="off"
+          />
+          <div class="hint">Например: <code>/review</code>, <code>/translate</code> или <code>helper</code></div>
+        </div>
+
+        <div class="field">
+          <label for="descriptionInput">Что она делает</label>
+          <textarea
+            id="descriptionInput"
+            placeholder="Подробно опиши, что должен сделать ИИ при вызове этой команды..."
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="formatSelect">Формат скачиваемого файла</label>
+          <select id="formatSelect">
+            <option value="md">Markdown (.md)</option>
+            <option value="json">JSON (.json)</option>
+            <option value="txt">Текст (.txt)</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="downloadBtn">
+            ⬇ Download
+          </button>
+          <button type="button" class="btn-secondary" id="saveBtn">
+            Сохранить в список
+          </button>
+        </div>
+
+        <div class="error" id="errorBox" role="alert"></div>
+      </section>
+
+      <!-- Предпросмотр -->
+      <section class="card">
+        <h2 class="card-title">
+          <span>Предпросмотр файла</span>
+          <span class="preview-meta" id="filenamePreview">command.md</span>
+        </h2>
+        <pre id="filePreview"></pre>
+      </section>
+    </div>
+
+    <!-- Сохранённые команды -->
+    <section class="card saved-section">
+      <h2 class="card-title">
+        <span>Сохранённые команды</span>
+        <span class="preview-meta" id="countBadge">0</span>
+      </h2>
+      <div id="savedList"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "fsl_skill_commands_v1";
+
+    const commandInput = document.getElementById("commandInput");
+    const descriptionInput = document.getElementById("descriptionInput");
+    const formatSelect = document.getElementById("formatSelect");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const copyFolderBtn = document.getElementById("copyFolderBtn");
+    const errorBox = document.getElementById("errorBox");
+    const filenamePreview = document.getElementById("filenamePreview");
+    const filePreview = document.getElementById("filePreview");
+    const savedList = document.getElementById("savedList");
+    const countBadge = document.getElementById("countBadge");
+    const toast = document.getElementById("toast");
+
+    let toastTimer = null;
+
+    function showToast(html) {
+      toast.innerHTML = html;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function makeSafeFilename(cmd, ext) {
+      const cleaned = cmd
+        .trim()
+        .replace(/^\/+/, "")
+        .replace(/[^\p{L}\p{N}_-]+/gu, "-")
+        .replace(/^-+|-+$/g, "")
+        .toLowerCase();
+      return `${cleaned || "command"}.${ext}`;
+    }
+
+    function buildContent(cmd, desc, format) {
+      const command = cmd.trim() || "/command";
+      const description = desc.trim() || "Описание действия команды для ИИ.";
+
+      if (format === "json") {
+        return JSON.stringify(
+          {
+            command,
+            description
+          },
+          null,
+          2
+        );
+      }
+
+      if (format === "txt") {
+        return `Команда: ${command}\n\nОписание:\n${description}\n`;
+      }
+
+      // Markdown по умолчанию
+      return `---\ncommand: ${command}\n---\n\n# ${command}\n\n${description}\n`;
+    }
+
+    function updatePreview() {
+      const cmd = commandInput.value;
+      const desc = descriptionInput.value;
+      const format = formatSelect.value;
+
+      filenamePreview.textContent = makeSafeFilename(cmd, format);
+      filePreview.textContent = buildContent(cmd, desc, format);
+    }
+
+    function validateForm() {
+      const cmd = commandInput.value.trim();
+      const desc = descriptionInput.value.trim();
+
+      if (!cmd) {
+        errorBox.textContent = "Введите название команды.";
+        commandInput.focus();
+        return null;
+      }
+      if (!desc) {
+        errorBox.textContent = "Опишите, что делает эта команда.";
+        descriptionInput.focus();
+        return null;
+      }
+
+      errorBox.textContent = "";
+      return { cmd, desc, format: formatSelect.value };
+    }
+
+    function triggerDownload(cmd, desc, format) {
+      const filename = makeSafeFilename(cmd, format);
+      const content = buildContent(cmd, desc, format);
+      const mimeMap = {
+        md: "text/markdown;charset=utf-8",
+        json: "application/json;charset=utf-8",
+        txt: "text/plain;charset=utf-8"
+      };
+
+      const blob = new Blob([content], { type: mimeMap[format] || mimeMap.txt });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      showToast(
+        `Скачан файл <code>${escapeHtml(filename)}</code>.<br>Перенесите его в папку <code>fsl-skill</code>.`
+      );
+    }
+
+    function loadCommands() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function persistCommands(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch {
+        // Если localStorage недоступен, просто пропускаем сохранение
+      }
+    }
+
+    function saveCommand(cmd, desc, format) {
+      const items = loadCommands();
+      const existingIndex = items.findIndex(
+        (item) => item.cmd.toLowerCase() === cmd.toLowerCase()
+      );
+
+      const entry = {
+        id: existingIndex >= 0 ? items[existingIndex].id : Date.now().toString(36),
+        cmd,
+        desc,
+        format
+      };
+
+      if (existingIndex >= 0) {
+        items[existingIndex] = entry;
+      } else {
+        items.unshift(entry);
+      }
+
+      persistCommands(items);
+      renderList();
+    }
+
+    function renderList() {
+      const items = loadCommands();
+      countBadge.textContent = String(items.length);
+
+      if (items.length === 0) {
+        savedList.innerHTML =
+          '<div class="empty">Пока нет сохранённых команд. Создайте первую выше.</div>';
+        return;
+      }
+
+      savedList.innerHTML = `<div class="list">${items
+        .map(
+          (item) => `
+          <div class="item" data-id="${escapeHtml(item.id)}">
+            <div class="item-info">
+              <div class="item-cmd">${escapeHtml(item.cmd)} <span class="preview-meta">.${escapeHtml(item.format || "md")}</span></div>
+              <div class="item-desc">${escapeHtml(item.desc)}</div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn-secondary btn-small" data-action="edit">Изменить</button>
+              <button type="button" class="btn-primary btn-small" style="flex:0;min-width:auto" data-action="download">Download</button>
+              <button type="button" class="btn-danger btn-small" data-action="delete">Удалить</button>
+            </div>
+          </div>
+        `
+        )
+        .join("")}</div>`;
+    }
+
+    // События
+    [commandInput, descriptionInput, formatSelect].forEach((el) => {
+      el.addEventListener("input", () => {
+        errorBox.textContent = "";
+        updatePreview();
+      });
+      el.addEventListener("change", updatePreview);
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      const data = validateForm();
+      if (!data) return;
+      saveCommand(data.cmd, data.desc, data.format);
+      triggerDownload(data.cmd, data.desc, data.format);
+    });
+
+    saveBtn.addEventListener("click", () => {
+      const data = validateForm();
+      if (!data) return;
+      saveCommand(data.cmd, data.desc, data.format);
+      showToast(`Команда <code>${escapeHtml(data.cmd)}</code> сохранена.`);
+    });
+
+    savedList.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+
+      const row = btn.closest(".item");
+      const id = row?.dataset.id;
+      const items = loadCommands();
+      const target = items.find((x) => x.id === id);
+      if (!target) return;
+
+      const action = btn.dataset.action;
+
+      if (action === "edit") {
+        commandInput.value = target.cmd;
+        descriptionInput.value = target.desc;
+        formatSelect.value = target.format || "md";
+        errorBox.textContent = "";
+        updatePreview();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (action === "download") {
+        triggerDownload(target.cmd, target.desc, target.format || "md");
+      } else if (action === "delete") {
+        persistCommands(items.filter((x) => x.id !== id));
+        renderList();
+      }
+    });
+
+    copyFolderBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("fsl-skill");
+        showToast("Название папки <code>fsl-skill</code> скопировано.");
+      } catch {
+        showToast("Папка назначения: <code>fsl-skill</code>");
+      }
+    });
+
+    // Инициализация
+    updatePreview();
+    renderList();
+  </script>
+</body>
+</html>
